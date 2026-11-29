@@ -1,5 +1,5 @@
 // Kahon's MCP server, so Claude (claude.ai, Claude Desktop, Claude Code) can read and update a
-// person's projects and tasks. Served by the Vercel Function api/mcp.js. Server only.
+// person's projects and tasks. Served by the Cloudflare Worker in worker/index.js. Server only.
 //
 // Per person: every request carries that person's Supabase access token, issued by Supabase
 // Auth's OAuth 2.1 server after they approve the connection on /oauth/consent

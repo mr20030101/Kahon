@@ -1,6 +1,6 @@
-// Server side of attachments and project files in Google Drive, run by the Vercel Function in
-// api/files.js (see googleDrive.js and supabase/migrations/20261030_google_drive_files.sql).
-// Server only: imported by api/files.js and the tests, never by the app.
+// Server side of attachments and project files in Google Drive, served at /api/files by the
+// Cloudflare Worker in worker/index.js (see googleDrive.js and supabase/migrations/20261030_google_drive_files.sql).
+// Server only: imported by worker/index.js and the tests, never by the app.
 //
 //   POST {action:'start'}   the caller may add a file here (a task, one of their own comments on
 //                           it, or a project): start Drive uploads (the file, and an image's
@@ -10,7 +10,7 @@
 //   POST {action:'sign'}    signed URLs for rows the caller can read, like Supabase's signed URLs.
 //   POST {action:'purge'}   delete Drive files whose rows are gone (drive_trash).
 //   GET  ?f=…&s=…           a signed URL: the file, streamed from Drive.
-//   GET  ?job=cleanup       the daily Vercel cron job: drive_trash, and uploads never finished.
+//   GET  ?job=cleanup       the daily cleanup by hand (the cron runs runFilesCleanup directly).
 //
 // Anything without a drive_file_id is still in the Supabase "attachments" bucket and is
 // handled by the app as before.
@@ -377,6 +377,23 @@ async function cleanUpUploads({ env, fetchImpl, now, rest }) {
   return removed;
 }
 
+/**
+ * The daily cleanup, run by the Worker's cron trigger (worker/index.js) or by hand through
+ * GET ?job=cleanup: files in drive_trash, then uploads never finished. Does nothing until Drive
+ * is set up.
+ */
+export async function runFilesCleanup(env, fetchImpl = fetch, now = new Date()) {
+  if (!serverConfig(env).serviceKey || !driveConfigured(env)) return { skipped: 'Google Drive is not set up.' };
+  const ctx = { env, fetchImpl, now, rest: restClient(env, fetchImpl) };
+  let trashed = 0;
+  for (let round = 0; round < 20; round += 1) {
+    const n = await purgeTrash(ctx, 100);
+    trashed += n;
+    if (n < 100) break;
+  }
+  return { trashed, uploads: await cleanUpUploads(ctx) };
+}
+
 // ---------------------------------------------------------------------------------------------
 // GET
 // ---------------------------------------------------------------------------------------------
@@ -386,16 +403,9 @@ export async function handleFilesGet(request, env, fetchImpl = fetch, now = new 
   const params = new URL(request.url).searchParams;
 
   if (params.get('job') === 'cleanup') {
-    // Vercel's cron jobs send "Authorization: Bearer <CRON_SECRET>".
+    // The same job the daily cron runs, by hand: "Authorization: Bearer <CRON_SECRET>".
     if (!env.CRON_SECRET || request.headers.get('authorization') !== `Bearer ${env.CRON_SECRET}`) return refuse(401, 'Unauthorized');
-    const ctx = { env, fetchImpl, now, rest: restClient(env, fetchImpl) };
-    let trashed = 0;
-    for (let round = 0; round < 20; round += 1) {
-      const n = await purgeTrash(ctx, 100);
-      trashed += n;
-      if (n < 100) break;
-    }
-    return json(200, { trashed, uploads: await cleanUpUploads(ctx) });
+    return json(200, await runFilesCleanup(env, fetchImpl, now));
   }
 
   const p = await verifySigned(env, params, now);

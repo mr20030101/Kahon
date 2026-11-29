@@ -1,6 +1,6 @@
-// A small Google Drive client for the Vercel Function in api/files.js (no googleapis package):
+// A small Google Drive client for /api/files (src/lib/driveFiles.js, worker/index.js) (no googleapis package):
 // sign in, start an upload the browser finishes, read a file's details or bytes, and delete it.
-// Kept free of browser and Vercel APIs so it can be tested with a fake fetch. Server only.
+// Kept free of browser and Cloudflare APIs so it can be tested with a fake fetch. Server only.
 //
 // Two ways to sign in, whichever is configured:
 //   - A Google account's OAuth refresh token (GOOGLE_OAUTH_CLIENT_ID, GOOGLE_OAUTH_CLIENT_SECRET,
@@ -76,7 +76,7 @@ const auth = async (env, fetchImpl) => ({ Authorization: `Bearer ${await driveAc
 
 /**
  * Starts a resumable upload into GOOGLE_DRIVE_FOLDER_ID and returns its session URL. The browser
- * PUTs the bytes there itself (Vercel Functions only take 4.5 MB request bodies); `origin` is the
+ * PUTs the bytes there itself (so file bytes never pass through the Worker); `origin` is the
  * app's origin, which Google then allows to make that request.
  */
 export async function startDriveUpload(env, { name, mimeType, size, description, appProperties }, origin, fetchImpl = fetch) {

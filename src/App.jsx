@@ -109,7 +109,7 @@ function SetupNotice() {
     <div className="splash setup">
       <Logo size={56} />
       <h1>Connect Kahon to Supabase</h1>
-      <p>Add <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code> to <code>.env.local</code> (or to your Vercel project's environment variables), then restart the dev server or redeploy.</p>
+      <p>Add <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code> to <code>.env.local</code> (or to your Cloudflare Worker's build variables), then restart the dev server or redeploy.</p>
     </div>
   );
 }

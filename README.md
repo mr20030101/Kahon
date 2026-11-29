@@ -2,7 +2,7 @@
 
 A team task manager in the spirit of Asana. Projects hold sections, sections hold tasks, and every task is a box you can assign, date, prioritize, break into subtasks and discuss.
 
-Built with **React (Vite)**, **Supabase** (Postgres, Auth, Realtime) and deployed on **Vercel**.
+Built with **React (Vite)**, **Supabase** (Postgres, Auth, Realtime) and deployed on **Cloudflare Workers**.
 
 ## Features
 
@@ -44,15 +44,26 @@ git remote add origin https://github.com/mr20030101/Kahon.git
 git push -u origin main
 ```
 
-## 4. Deploy to Vercel
+## 4. Deploy to Cloudflare
 
-1. In Vercel, **Add New → Project** and import `mr20030101/Kahon`.
-2. Framework preset: **Vite** (build command `npm run build`, output `dist` are detected automatically).
-3. Add environment variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
-4. Deploy.
-5. Back in Supabase, **Authentication → URL Configuration**: set **Site URL** to your Vercel URL (for example `https://kahon.vercel.app`) and add it under **Redirect URLs**, so confirmation emails link to the live app.
+Kahon runs as one Cloudflare Worker (`wrangler.jsonc`): the built app in `dist/` is served as
+static assets, and `worker/index.js` answers `/api/*` and `/.well-known/*`.
 
-`vercel.json` rewrites every route to `index.html`, so links like `/p/<project-id>` work on refresh.
+1. In Cloudflare, **Workers & Pages → Create → Import a repository** and pick `mr20030101/Kahon`.
+2. Build command `npm run build`, deploy command `npx wrangler deploy` (the defaults).
+3. Under **Settings → Build → Variables and secrets**, add `VITE_SUPABASE_URL` and
+   `VITE_SUPABASE_ANON_KEY` (Vite builds them into the page). Add the same two under
+   **Settings → Variables and secrets** too: the MCP server reads them at runtime.
+4. Deploy. The app is at `https://kahon.<your-subdomain>.workers.dev`; add a custom domain under
+   **Settings → Domains & Routes** if you like.
+5. Back in Supabase, **Authentication → URL Configuration**: set **Site URL** to the app's URL
+   and add it under **Redirect URLs**, so confirmation emails link to the live app.
+
+Or deploy from your machine: `npx wrangler login`, then `npm run deploy`.
+
+Every unknown path is answered with `index.html`, so links like `/p/<project-id>` work on
+refresh. Security headers for the static files are in `public/_headers`. `keep_vars` in
+`wrangler.jsonc` keeps the variables set in the dashboard when you deploy.
 
 ## 5. Set up email (Resend)
 
@@ -96,7 +107,7 @@ Kahon sends two kinds of email, both through [Resend](https://resend.com) (free 
    npx supabase link --project-ref <your-project-ref>
    npx supabase secrets set RESEND_API_KEY=re_xxx \
      EMAIL_FROM="Kahon <notifications@yourdomain.com>" \
-     APP_URL=https://kahon.vercel.app
+     APP_URL=https://kahon.<your-subdomain>.workers.dev
    npx supabase functions deploy notify
    ```
 
@@ -109,7 +120,7 @@ Kahon sends two kinds of email, both through [Resend](https://resend.com) (free 
 1. In Google Cloud Console, create an OAuth client (type **Web application**) and add
    `https://<your-project-ref>.supabase.co/auth/v1/callback` as an authorized redirect URI.
 2. Supabase → **Authentication → Sign In / Providers → Google**: turn it on and paste the client ID and secret.
-3. Set `VITE_GOOGLE_SIGNIN=true` in `.env.local` and in Vercel's environment variables, then redeploy.
+3. Set `VITE_GOOGLE_SIGNIN=true` in `.env.local` and in the Worker's build variables (Cloudflare → **Settings → Build**), then redeploy.
 
 ### Due-date reminders
 
@@ -149,7 +160,7 @@ Supabase Storage as before.
      using your own client). Files then count toward that account's storage.
    - **A service account** (Google Workspace): the folder has to be in a Shared Drive the
      service account is a member of, since a service account has no storage of its own.
-4. In Vercel's environment variables, set `GOOGLE_DRIVE_FOLDER_ID`, either
+4. In the Worker's **Settings → Variables and secrets** (as secrets), set `GOOGLE_DRIVE_FOLDER_ID`, either
    `GOOGLE_OAUTH_CLIENT_ID` + `GOOGLE_OAUTH_CLIENT_SECRET` + `GOOGLE_OAUTH_REFRESH_TOKEN` or
    `GOOGLE_SERVICE_ACCOUNT_EMAIL` + `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY`, plus
    `SUPABASE_SERVICE_ROLE_KEY` (Supabase → Project Settings → API) and `CRON_SECRET` (any long
@@ -162,14 +173,15 @@ Supabase Storage as before.
    npx supabase functions deploy ask-ai
    ```
 
-How it works (`api/files.js`, `src/lib/driveFiles.js`): the browser asks the function to start
+How it works (`worker/index.js`, `src/lib/driveFiles.js`): the browser asks the Worker to start
 an upload, which checks the person can add files there, and then sends the file straight to
-Google (Vercel Functions only accept 4.5 MB). The function checks what arrived, then adds the
+Google, so the bytes never pass through the Worker. The Worker checks what arrived, then adds the
 row with the person's own access, so the usual permissions apply. Files are opened through
 signed links to `/api/files` that last an hour or two, like Supabase's. When a file's row is
 deleted, however that happens, the file is queued and deleted from Drive straight away or by
-the daily Vercel cron job. To test uploads to Drive locally, run `npx vercel dev` instead of
-`npm run dev`.
+the Worker's daily cron trigger (19:00 UTC). To test uploads to Drive locally, add the server
+settings to `.env.local` (wrangler reads it too) and run `npm run preview:worker` (builds, then
+serves the app and the Worker at http://localhost:8787) instead of `npm run dev`.
 
 ### Connect Claude (MCP)
 
@@ -185,10 +197,11 @@ Sign-in uses Supabase Auth's OAuth 2.1 server, so the server holds no secrets. S
 1. Supabase → **Authentication → OAuth Server**: turn it on, set **Authorization path** to
    `/oauth/consent`, and turn on **Dynamic client registration** (Claude registers itself).
    Supabase sends people to that path on your **Site URL** (Authentication → URL Configuration),
-   so the Site URL must be the deployed app, e.g. `https://kahon.vercel.app`.
-2. Deploy. Nothing to add to Vercel's environment: `/api/mcp` uses `VITE_SUPABASE_URL` and
-   `VITE_SUPABASE_ANON_KEY`. Set `APP_URL` there only if the app is served from more than one
-   domain, to pin the address used in links.
+   so the Site URL must be the deployed app, e.g. `https://kahon.<your-subdomain>.workers.dev`.
+2. Deploy. `/api/mcp` uses the Worker's runtime variables `VITE_SUPABASE_URL` and
+   `VITE_SUPABASE_ANON_KEY` (see "Deploy to Cloudflare"). Set `APP_URL` there only if the app is
+   served from more than one domain (say, workers.dev and a custom domain), to pin the address
+   used in links.
 
 Then each person adds it in Claude:
 

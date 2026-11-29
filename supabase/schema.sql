@@ -3758,7 +3758,7 @@ grant execute on function public.admin_file_cleanup() to authenticated;
 
 -- ============ Attachments and project files in Google Drive ============
 --
--- New uploads go to a Google Drive folder through the Vercel Function in api/files.js (see
+-- New uploads go to a Google Drive folder through the Cloudflare Worker at /api/files (see
 -- src/lib/driveFiles.js) instead of the "attachments" bucket. Files uploaded before this stay in
 -- the bucket and keep working: a row with a drive_file_id is in Drive, one without is in storage.
 -- path keeps its <project>/<task>/<name>.<ext> shape either way, so the insert policies and
@@ -3871,7 +3871,7 @@ create trigger keep_drive_ids before update on public.project_files
 -- ------------------------------------------------------------
 -- Drive files whose row is gone, however it went (removed, its task or project deleted, the
 -- account deleted, auto delete). api/files.js deletes them from Drive: right after someone
--- removes a file, and once a day from the Vercel cron job.
+-- removes a file, and once a day from the Worker's cron trigger.
 -- ------------------------------------------------------------
 create table if not exists public.drive_trash (
   drive_file_id text primary key,

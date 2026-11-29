@@ -1,6 +1,6 @@
 // Reading files from Google Drive, for Ask AI. The Edge Functions' copy of the sign-in and
-// download in src/lib/googleDrive.js (the Vercel Function's Drive client); keep the two in step.
-// Needs the same GOOGLE_* settings as the Vercel project, set as Supabase secrets.
+// download in src/lib/googleDrive.js (the Worker's Drive client); keep the two in step.
+// Needs the same GOOGLE_* settings as the Cloudflare Worker, set as Supabase secrets.
 
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const SCOPE = 'https://www.googleapis.com/auth/drive';
