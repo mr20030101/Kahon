@@ -14,6 +14,12 @@ before versioning was set up shipped as 0.1.0.
 
 ## Unreleased
 
+## 1.16.1 — 2026-11-30
+
+### Changed
+
+- Kahon has its own address: https://kahon.greyowlstracker.space. Links that Claude's Kahon connector gives you point there.
+
 ## 1.16.0 — 2026-11-30
 
 ### Added
