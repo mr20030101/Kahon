@@ -5,7 +5,7 @@
 const SOUND_KEY = 'kahon-notification-sound';
 const CHIMED_KEY = 'kahon-last-chime';
 const BASE_TITLE = 'Kahon';
-const ICON_SRC = '/svg/mark-small.svg';
+const ICON_SRC = '/icons/favicon-32.svg';
 const SIZE = 64;
 
 export function getSoundOn() {

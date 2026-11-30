@@ -10,6 +10,13 @@ import { reducedMotion } from '../lib/motion';
 // (Authentication -> Sign In / Providers) and VITE_GOOGLE_SIGNIN=true is set.
 const GOOGLE = import.meta.env.VITE_GOOGLE_SIGNIN === 'true';
 
+const TITLES = { signin: 'Welcome back', signup: 'Create your account', forgot: 'Reset your password' };
+const SUBTITLES = {
+  signin: 'Sign in to your Kahon workspace.',
+  signup: 'Join your team on Kahon. It takes a minute.',
+  forgot: "Enter your email and we'll send you a link to set a new password.",
+};
+
 // Invitation emails link to /?signup=<email>: open the sign-up form with it filled in.
 const invitedEmail = () => new URLSearchParams(window.location.search).get('signup') || '';
 
@@ -71,51 +78,55 @@ export default function Login() {
   return (
     <div className="auth">
       <AuthArt />
-      <div className="auth-panel" ref={panelRef}>
-        <div className="auth-brand"><Lockup height={34} /></div>
-        <h1>{{ signin: 'Sign in to your workspace', signup: 'Create your account', forgot: 'Reset your password' }[mode]}</h1>
-        {mode === 'forgot' && <p className="muted">Enter your email and we'll send you a link to set a new password.</p>}
-        <form onSubmit={submit} className="stack">
-          {mode === 'signup' && (
-            <label className="label">Full name
-              <input className="input" required value={fullName} onChange={(e) => setFullName(e.target.value)} autoComplete="name" />
+      <div className="auth-panel">
+        <div className="auth-form" ref={panelRef}>
+          <div className="auth-brand"><Lockup height={30} /></div>
+          <div className="auth-head">
+            <h1>{TITLES[mode]}</h1>
+            <p className="muted">{SUBTITLES[mode]}</p>
+          </div>
+          <form onSubmit={submit} className="stack">
+            {mode === 'signup' && (
+              <label className="label">Full name
+                <input className="input" required value={fullName} onChange={(e) => setFullName(e.target.value)} autoComplete="name" />
+              </label>
+            )}
+            <label className="label">Email
+              <input className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
             </label>
-          )}
-          <label className="label">Email
-            <input className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
-          </label>
-          {mode !== 'forgot' && (
-            <label className="label">
-              <span className="label-row">
-                Password
-                {mode === 'signin' && (
-                  <button type="button" className="link-btn small" onClick={() => switchTo('forgot')}>Forgot password?</button>
-                )}
-              </span>
-              <input className="input" type="password" required minLength={mode === 'signup' ? 8 : 6} value={password}
-                onChange={(e) => setPassword(e.target.value)} autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} />
-            </label>
-          )}
-          {error && <p className="form-error">{error}</p>}
-          {notice && <p className="form-notice">{notice}</p>}
-          <button className="btn btn-primary btn-wide" aria-busy={busy}>
-            {busy ? 'One moment…' : { signin: 'Sign in', signup: 'Create account', forgot: 'Send reset link' }[mode]}
-          </button>
-        </form>
-        {GOOGLE && mode !== 'forgot' && (
-          <>
-            <div className="or-line"><span>or</span></div>
-            <button type="button" className="btn btn-ghost btn-wide" onClick={google}>
-              <GoogleMark /> Continue with Google
+            {mode !== 'forgot' && (
+              <label className="label">
+                <span className="label-row">
+                  Password
+                  {mode === 'signin' && (
+                    <button type="button" className="link-btn small" onClick={() => switchTo('forgot')}>Forgot password?</button>
+                  )}
+                </span>
+                <input className="input" type="password" required minLength={mode === 'signup' ? 8 : 6} value={password}
+                  onChange={(e) => setPassword(e.target.value)} autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} />
+              </label>
+            )}
+            {error && <p className="form-error">{error}</p>}
+            {notice && <p className="form-notice">{notice}</p>}
+            <button className="btn btn-primary btn-wide" aria-busy={busy}>
+              {busy ? 'One moment…' : { signin: 'Sign in', signup: 'Create account', forgot: 'Send reset link' }[mode]}
             </button>
-          </>
-        )}
-        <p className="muted switch">
-          {mode === 'signin' ? 'New to Kahon?' : mode === 'signup' ? 'Already have an account?' : 'Remembered it?'}{' '}
-          <button className="link-btn" onClick={() => switchTo(mode === 'signin' ? 'signup' : 'signin')}>
-            {mode === 'signin' ? 'Create an account' : 'Sign in'}
-          </button>
-        </p>
+          </form>
+          {GOOGLE && mode !== 'forgot' && (
+            <>
+              <div className="or-line"><span>or</span></div>
+              <button type="button" className="btn btn-ghost btn-wide" onClick={google}>
+                <GoogleMark /> Continue with Google
+              </button>
+            </>
+          )}
+          <p className="muted switch">
+            {mode === 'signin' ? 'New to Kahon?' : mode === 'signup' ? 'Already have an account?' : 'Remembered it?'}{' '}
+            <button className="link-btn" onClick={() => switchTo(mode === 'signin' ? 'signup' : 'signin')}>
+              {mode === 'signin' ? 'Create an account' : 'Sign in'}
+            </button>
+          </p>
+        </div>
         <Footer className="auth-footer" />
       </div>
     </div>

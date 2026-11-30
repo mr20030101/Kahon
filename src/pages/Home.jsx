@@ -276,16 +276,11 @@ export default function Home() {
               <span className="hday-name">{w.d.toLocaleDateString(undefined, { weekday: 'short' })}</span>
               <span className="hday-num">{w.d.getDate()}</span>
               <span className="hday-dots" aria-hidden="true">
-                {Array.from({ length: Math.min(w.count, 4) }, (_, i) => <i key={i} />)}
+                {Array.from({ length: Math.min(w.count, 3) }, (_, i) => <i key={i} />)}
               </span>
             </button>
           ))}
         </div>
-        <svg className="hhero-art" viewBox="0 0 120 120" aria-hidden="true">
-          <path d="M60 14 L104 39.4 L104 81.4 L60 106.8 L16 81.4 L16 39.4 Z" />
-          <path d="M60 14 L104 39.4 L60 64.8 L16 39.4 Z" />
-          <path d="M60 64.8 L60 106.8" />
-        </svg>
       </header>
 
       <WorkspaceFilter />
@@ -420,17 +415,24 @@ export default function Home() {
               <Quiet>Invite teammates to a project to see how they’re doing.</Quiet>
             ) : (
               <ul className="hpulse">
+                <li className="hpulse-head" aria-hidden="true">
+                  <span /><span />
+                  <span title="Overdue">Late</span>
+                  <span title="Closed this week">Done</span>
+                  <span title="Due in the next 7 days">Next</span>
+                </li>
                 {crew.slice(0, 6).map(({ profile: pr }) => {
                   const s = pulse[pr.id] ?? { late: 0, done: 0, next: 0 };
+                  const stat = (n, label, tone) => (
+                    <span className={`hpulse-num${n ? ` ${tone}` : ' is-zero'}`}>{n}<span className="sr-only"> {label}</span></span>
+                  );
                   return (
                     <li key={pr.id}>
                       <Avatar profile={pr} size={28} />
-                      <span className="hpulse-name truncate">{pr.full_name || pr.email}</span>
-                      <span className="hpulse-stats">
-                        <span className={s.late ? 'is-late' : ''} title="Overdue">{s.late} late</span>
-                        <span className={s.done ? 'is-good' : ''} title="Closed this week">{s.done} done</span>
-                        <span title="Due in the next 7 days">{s.next} next</span>
-                      </span>
+                      <span className="hpulse-name truncate" title={pr.full_name || pr.email}>{pr.full_name || pr.email}</span>
+                      {stat(s.late, 'overdue', 'is-late')}
+                      {stat(s.done, 'closed this week', 'is-good')}
+                      {stat(s.next, 'due in the next 7 days', 'is-next')}
                     </li>
                   );
                 })}

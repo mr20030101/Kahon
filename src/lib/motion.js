@@ -27,8 +27,8 @@ export function flash(root, key) {
     const els = root.querySelectorAll(`[data-settle="${key}"]`);
     if (!els.length) return;
     animate(els, {
-      boxShadow: ['inset 3px 0 0 0 rgba(61, 190, 107, 1)', 'inset 3px 0 0 0 rgba(61, 190, 107, 0)'],
-      backgroundColor: ['rgba(61, 190, 107, 0.16)', 'rgba(61, 190, 107, 0)'],
+      boxShadow: ['inset 3px 0 0 0 rgba(59, 91, 219, 1)', 'inset 3px 0 0 0 rgba(59, 91, 219, 0)'],
+      backgroundColor: ['rgba(59, 91, 219, 0.16)', 'rgba(59, 91, 219, 0)'],
       duration: 900,
       ease: 'outQuad',
       onComplete: (a) => a.revert(),

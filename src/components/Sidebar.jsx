@@ -83,7 +83,7 @@ export default function Sidebar({ open, onNavigate }) {
         {projects.map((p) => (
           <NavLink key={p.id} to={`/p/${p.id}`} className="nav-item" onClick={onNavigate}>
             <span className="swatch" style={{ background: p.color }} />
-            <span className="truncate">{p.name}</span>
+            <span className="truncate" title={p.name}>{p.name}</span>
           </NavLink>
         ))}
         {archived.length > 0 && (
@@ -94,7 +94,7 @@ export default function Sidebar({ open, onNavigate }) {
             {showArchived && archived.map((p) => (
               <NavLink key={p.id} to={`/p/${p.id}`} className="nav-item is-archived" onClick={onNavigate}>
                 <span className="swatch" style={{ background: p.color }} />
-                <span className="truncate">{p.name}</span>
+                <span className="truncate" title={p.name}>{p.name}</span>
               </NavLink>
             ))}
           </>

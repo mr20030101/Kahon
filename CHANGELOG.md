@@ -14,6 +14,23 @@ before versioning was set up shipped as 0.1.0.
 
 ## Unreleased
 
+### Added
+
+- A light/dark switch in the top bar, next to your profile. One click flips the theme; **Settings → Display** still has the option to follow your system.
+
+### Changed
+
+- New logo: the Baybayin letter ᜃ (*ka*) in a box. It's in the app, the favicon, the home-screen icons and the files in `public/` (svg, icons, print).
+- New colours across the app, in light and dark: near-black ink and Kahon blue instead of green.
+- A new sign-in page: a blue panel with the logo pattern and a short headline, and a simpler, centred form.
+- Home: the greeting banner is now Kahon blue with the logo pattern, and the week's days sit in one strip with today in white.
+- New icons throughout the app, from Hugeicons' free set (MIT licence).
+- Home: **Team pulse** is a small table with Late, Done and Next columns, so it no longer spills out of its card. Zeros are faded so the real numbers stand out.
+
+### Fixed
+
+- Long project names in the sidebar end in "…" (hover for the full name) instead of making the sidebar scroll sideways.
+
 ## 1.15.0 — 2026-11-19
 
 ### Added
