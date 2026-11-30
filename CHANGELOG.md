@@ -14,6 +14,8 @@ before versioning was set up shipped as 0.1.0.
 
 ## Unreleased
 
+## 1.16.0 — 2026-11-30
+
 ### Added
 
 - A light/dark switch in the top bar, next to your profile. One click flips the theme; **Settings → Display** still has the option to follow your system.
