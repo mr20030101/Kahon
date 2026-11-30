@@ -1,16 +1,25 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { onThemeChange, resolvedTheme, setTheme } from '../lib/theme';
 import { SEARCH_SHORTCUT, openSearch } from './SearchPalette';
 import SettingsModal from './SettingsModal';
 import { Avatar, Icon, Lockup } from './ui';
 
-// The bar above every page: search, plus the profile menu (settings, sign out).
+// The bar above every page: search, the light/dark switch, and the profile menu (settings, sign out).
 // On phones it also holds the menu button and logo, since the sidebar is hidden.
 export default function Topbar({ onOpenNav }) {
   const { profile, signOut } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const wrapRef = useRef(null);
+  const [theme, setShown] = useState(resolvedTheme);
+
+  // Keep the icon in step with Settings → Display and, while following it, the system.
+  useEffect(() => onThemeChange(() => setShown(resolvedTheme())), []);
+
+  // One click picks the other theme and saves it. "System" stays in Settings → Display.
+  const toggleTheme = () => setTheme(theme === 'dark' ? 'light' : 'dark');
+  const themeLabel = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
 
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -32,6 +41,10 @@ export default function Topbar({ onOpenNav }) {
         <Icon.search />
         <span className="truncate">Search tasks by title or ID</span>
         <kbd>{SEARCH_SHORTCUT}</kbd>
+      </button>
+
+      <button type="button" className="icon-btn topbar-theme" onClick={toggleTheme} aria-label={themeLabel} title={themeLabel}>
+        {theme === 'dark' ? <Icon.sun /> : <Icon.moon />}
       </button>
 
       <div className="menu-wrap topbar-me" ref={wrapRef}>

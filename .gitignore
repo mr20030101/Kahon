@@ -18,8 +18,9 @@ npm-debug.log*
 .vscode/
 .idea/
 
-# Vercel
-.vercel
+# Cloudflare (wrangler local state and local secrets)
+.wrangler/
+.dev.vars*
 
 # Supabase CLI local state
 supabase/.temp/

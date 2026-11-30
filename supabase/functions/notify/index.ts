@@ -8,7 +8,7 @@
 // person can work in several companies' workspaces.
 //
 // Secrets: RESEND_API_KEY, EMAIL_FROM ("Kahon <notifications@yourdomain.com>"),
-// APP_URL ("https://kahon.vercel.app"). SUPABASE_URL and
+// APP_URL ("https://kahon.example.workers.dev"). SUPABASE_URL and
 // SUPABASE_SERVICE_ROLE_KEY are provided by Supabase automatically.
 
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';

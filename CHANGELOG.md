@@ -14,6 +14,38 @@ before versioning was set up shipped as 0.1.0.
 
 ## Unreleased
 
+## 1.16.1 — 2026-11-30
+
+### Changed
+
+- Kahon has its own address: https://kahon.greyowlstracker.space. Links that Claude's Kahon connector gives you point there.
+
+## 1.16.0 — 2026-11-30
+
+### Added
+
+- A light/dark switch in the top bar, next to your profile. One click flips the theme; **Settings → Display** still has the option to follow your system.
+
+### Changed
+
+- New logo: the Baybayin letter ᜃ (*ka*) in a box. It's in the app, the favicon, the home-screen icons and the files in `public/` (svg, icons, print).
+- New colours across the app, in light and dark: near-black ink and Kahon blue instead of green.
+- A new sign-in page: a blue panel with the logo pattern and a short headline, and a simpler, centred form.
+- Home: the greeting banner is now Kahon blue with the logo pattern, and the week's days sit in one strip with today in white.
+- New icons throughout the app, from Hugeicons' free set (MIT licence).
+- Home: **Team pulse** is a small table with Late, Done and Next columns, so it no longer spills out of its card. Zeros are faded so the real numbers stand out.
+
+### Fixed
+
+- Long project names in the sidebar end in "…" (hover for the full name) instead of making the sidebar scroll sideways.
+
+## 1.15.0 — 2026-11-19
+
+### Added
+
+- Connect Claude to Kahon. Add `https://<your-app>/api/mcp` as a connector in claude.ai, Claude Desktop or Claude Code, sign in and approve, and Claude can look up your projects and tasks, create and update tasks and comment, as you and only where your project role allows. It can't delete anything or change members. Needs Supabase's OAuth server turned on once (see README, "Connect Claude (MCP)").
+- Merge a duplicate task into another. In the task's ⋯ menu choose **Merge into…** and pick a task in the same project: comments, attachments, subtasks, time, labels, extra assignees and custom fields move over, an empty assignee, due date or priority is filled in, and the description is added at the end. Then the duplicate is deleted. Run `supabase/migrations/20261119_merge_tasks.sql` once (fresh installs get it from `schema.sql`).
+
 ## 1.14.0 — 2026-11-19
 
 ### Changed

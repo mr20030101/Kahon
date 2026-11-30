@@ -1,68 +1,48 @@
 # Kahon — logo assets
 
-Every SVG has the wordmark converted to outlines, so nothing depends on
-Plus Jakarta Sans being installed. Transparent backgrounds except icon tiles.
+The mark is the Baybayin letter ᜃ (*ka*), the first syllable of *kahon* ("box"), drawn inside a box. The ᜃ is hand-constructed from arcs and lines (not a font letter), and its stroke matches the box's weight.
 
-The mark is an isometric box — *kahon* — with a lit top face. Three flat tones
-and no gradients, so it holds up at any size and in any print process.
+Every SVG has the wordmark converted to outlines (Plus Jakarta Sans ExtraBold), so nothing depends on a font being installed. Backgrounds are transparent except on icon tiles.
 
 ## svg/
 | File | Use |
 | --- | --- |
-| `logo-horizontal.svg` | Default. App header, docs, email signature. |
-| `logo-horizontal-inverse.svg` | The same lockup on dark grounds. |
+| `logo-horizontal.svg` | Default. App header, website, docs, email signature. |
+| `logo-horizontal-inverse.svg` | The same lockup on dark backgrounds. |
 | `logo-horizontal-mono.svg` | One colour, inherits `currentColor` from CSS. |
-| `logo-stacked.svg` | Narrow spaces, square placements. |
-| `mark.svg` / `mark-inverse.svg` | Box alone, full colour. |
-| `mark-mono.svg` | Box alone, one colour via `currentColor`. |
-| `mark-small.svg` | Below 44 px: drops the shaded face. Use for favicons. |
-| `wordmark.svg` / `wordmark-inverse.svg` | Type only. |
+| `logo-stacked.svg` | Narrow or square spaces. |
+| `mark.svg`, `mark-inverse.svg`, `mark-mono.svg` | Mark alone: colour, on dark, one colour. |
+| `mark-small.svg` | Bolder cut for 44px and below. |
+| `wordmark.svg`, `wordmark-inverse.svg` | The name alone. |
 
 ## icons/
-PNG and SVG at 512, 192, 180, 32 and 16, plus a multi-resolution `favicon.ico`
-(16/32/48). `icon-512-accent.svg` is the green-ground alternate.
-
-Paste `favicon-snippet.html` into your `<head>`.
+PNG and SVG at every size a web app needs (16, 32, 180, 192, 512), a blue `icon-512-accent` version, and a multi-size `favicon.ico`. `favicon-snippet.html` has the `<link>` tags to paste into your `<head>`. The SVG favicon is the `favicon-32.svg` tile rather than the bare mark, so it stays visible on dark browser tabs.
 
 ## print/
-Vector PDF and EPS: full colour, one-ink, and reverse for dark stock. Reverse
-artwork looks blank on a white screen — that is correct, not a fault.
+Vector PDF and EPS: full colour, one ink (black or brand ink), and reverse.
 
-## pattern/
-Seamless 120x120 tiles of small isometric boxes on a half-drop lattice.
+## brand-tokens.css
+The colours below as CSS variables.
 
-```css
-background-color: var(--kahon-light);
-background-image: url("/pattern/tile-light.svg");
-background-size: 120px 120px;
-```
-
-Texture, not content: fine behind headers, empty states, login and 404 screens.
-Never behind body copy.
-
-## Colour
-
-| Name | Token | HEX | CMYK (approx.) |
+## Colours
+| Role | Hex | CMYK (approx.) | Use |
 | --- | --- | --- | --- |
-| Ink | `--kahon-ink` | #13341F | 63 / 0 / 40 / 80 |
-| Shade | `--kahon-shade` | #0C2415 | 67 / 0 / 42 / 86 |
-| Sub | `--kahon-sub` | #4A6B56 | 31 / 0 / 20 / 58 |
-| Sprout | `--kahon-accent` | #3DBE6B | 68 / 0 / 44 / 25 |
-| Sprout Deep | `--kahon-accent-text` | #15703C | 81 / 0 / 46 / 56 |
-| Mist | `--kahon-mist` | #D3E2D8 | 7 / 0 / 4 / 11 |
-| Paper | `--kahon-light` | #F4F8F5 | 2 / 0 / 1 / 3 |
+| `ink` | #16181D | 24 17 0 89 | Mark, headings |
+| `sub` | #4B5160 | 22 16 0 62 | Secondary text |
+| `accent` | #3B5BDB | 73 58 0 14 | Fills, app icon, buttons |
+| `accent_text` | #2F49B8 | 74 60 0 28 | Links and text in blue |
+| `light` | #F5F6FA | 2 2 0 2 | Page background, mark on dark |
+| `mist` | #D5D9E3 | 6 4 0 11 | Borders, rules |
 
-Sprout `#3DBE6B` does not pass contrast for text on light grounds — use Sprout
-Deep `#15703C` for links and coloured type, and keep Sprout for fills, the mark,
-and status dots.
-
-CMYK figures are arithmetic conversions, not press-matched. For spot work,
-Pantone 354 C is in the neighbourhood of Sprout — check it against a physical
-swatch book first.
+The CMYK values are straight arithmetic conversions, not press-matched. Check them against a printed swatch before a big print run.
 
 ## Rules
-- Clear space on all four sides = half the mark's height.
-- Minimums: mark 24 px / 8 mm, full lockup 112 px wide / 30 mm.
-- Don't stretch, recolour, tilt, or place the logo on a low-contrast ground.
-- Don't rotate the box to a different isometric angle — the 30-degree
-  projection is what makes it recognisable at 16 px.
+- Clear space on all sides = half the mark's height.
+- Minimum sizes: mark 24px, horizontal lockup 112px wide. Below 44px use `mark-small.svg`.
+- Bright blue `#3B5BDB` is for fills. For blue text on white, use `#2F49B8`.
+- Don't stretch, recolour, tilt, outline or add shadows to the logo, and don't place it on a busy or low-contrast background.
+- Don't swap the ᜃ for a font version or another Baybayin letter.
+
+## Heads-up
+- The inverse and reverse files are white, so they look blank on a white screen. That's expected.
+- The `-mono` files use `currentColor`. They show black until a parent element sets a `color`.

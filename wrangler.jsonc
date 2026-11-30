@@ -1,0 +1,28 @@
+{
+  // Kahon on Cloudflare Workers: the built app in dist/ as static assets, plus the server
+  // routes in worker/index.js (/api/files, /api/mcp, /.well-known/oauth-protected-resource).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kahon",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // Serve files at their exact paths (/viewer.html stays /viewer.html), as Vercel did.
+    "html_handling": "none",
+    // Every unknown path gets index.html, so links like /p/<project-id> work on refresh.
+    "not_found_handling": "single-page-application",
+    // These go to the Worker first; everything else is served from dist/ without running it.
+    "run_worker_first": ["/api/*", "/.well-known/*"]
+  },
+  // The app's address. Cloudflare creates the DNS record and certificate; the zone
+  // (greyowlstracker.space) has to be in this Cloudflare account.
+  "routes": [{ "pattern": "kahon.greyowlstracker.space", "custom_domain": true }],
+  // Pins links from /api/mcp to the custom domain, since workers.dev serves the app too.
+  "vars": { "APP_URL": "https://kahon.greyowlstracker.space" },
+  // The daily Drive cleanup (19:00 UTC), see scheduled() in worker/index.js.
+  "triggers": { "crons": ["0 19 * * *"] },
+  // Variables and secrets are set in the Cloudflare dashboard (see README); keep them on deploy.
+  "keep_vars": true,
+  "observability": { "enabled": true }
+}

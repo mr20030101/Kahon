@@ -42,7 +42,7 @@ export default defineConfig({
   },
   server: {
     // The preview iframe is sandboxed without allow-same-origin, so its script
-    // requests come from origin "null" and need CORS. Same as vercel.json in production.
+    // requests come from origin "null" and need CORS. Same as public/_headers in production.
     cors: { origin: [/^https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/, 'null'] },
   },
 });
