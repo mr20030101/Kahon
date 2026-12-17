@@ -14,6 +14,8 @@ before versioning was set up shipped as 0.1.0.
 
 ## Unreleased
 
+## 1.16.2 — 2026-12-17
+
 ### Fixed
 
 - Dialogs keep keyboard focus: opening one moves you into it, Tab stays inside it, and closing it takes you back to where you were. This covers Settings, search, file previews, the image viewer and every other dialog.
