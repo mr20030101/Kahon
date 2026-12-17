@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { onThemeChange, resolvedTheme, setTheme } from '../lib/theme';
 import { SEARCH_SHORTCUT, openSearch } from './SearchPalette';
 import SettingsModal from './SettingsModal';
-import { Avatar, Icon, Lockup } from './ui';
+import { Avatar, Icon, Lockup, useDismiss } from './ui';
 
 // The bar above every page: search, the light/dark switch, and the profile menu (settings, sign out).
 // On phones it also holds the menu button and logo, since the sidebar is hidden.
@@ -21,17 +21,7 @@ export default function Topbar({ onOpenNav }) {
   const toggleTheme = () => setTheme(theme === 'dark' ? 'light' : 'dark');
   const themeLabel = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
 
-  useEffect(() => {
-    if (!menuOpen) return undefined;
-    const onDown = (e) => !wrapRef.current?.contains(e.target) && setMenuOpen(false);
-    const onKey = (e) => e.key === 'Escape' && setMenuOpen(false);
-    document.addEventListener('mousedown', onDown);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('mousedown', onDown);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [menuOpen]);
+  useDismiss(wrapRef, menuOpen, () => setMenuOpen(false));
 
   return (
     <header className="topbar">

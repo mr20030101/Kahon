@@ -8,7 +8,7 @@ import { columnDndId, dropPosition, sectionDndId, taskDrop, typedCollisions, use
 import { subtaskCounts } from './ListView';
 import { FieldChips } from './FieldsModal';
 import { LabelChips } from './LabelsModal';
-import { Avatar, Check, CreatedLabel, DueLabel, EditableText, Icon, InlineAdd, PriorityTag } from './ui';
+import { AvatarStack, Check, CreatedLabel, DueLabel, EditableText, Icon, InlineAdd, PriorityTag } from './ui';
 import { useDeleteSection } from './DeleteSectionDialog';
 import BulkBar, { useTaskSelection } from './BulkBar';
 
@@ -208,11 +208,7 @@ function CardBody({ task, count, memberById, deco, onToggle, lifted, picker }) {
           {task.recurrence && <span className="mini-count" title={`Repeats ${task.recurrence}`}><Icon.repeat width="14" height="14" /></span>}
           {count && <span className="mini-count"><Icon.subtasks width="14" height="14" /> {count.done}/{count.total}</span>}
           <span className="spacer" />
-          <span className="avatar-row">
-            {assignee && <Avatar profile={assignee} size={22} />}
-            {extras.slice(0, 2).map((p) => <Avatar key={p.id} profile={p} size={22} />)}
-            {extras.length > 2 && <span className="avatar more" style={{ width: 22, height: 22 }}>+{extras.length - 2}</span>}
-          </span>
+          <AvatarStack people={assignee ? [assignee, ...extras] : extras} max={assignee ? 3 : 2} size={22} />
         </div>
       )}
       <CreatedLabel value={task.created_at} prefix="Created " />

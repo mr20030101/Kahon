@@ -12,7 +12,7 @@ import TaskTimer from './TaskTimer';
 import CustomFields from './CustomFields';
 import RichText from './RichText';
 import { ActivityLog, ExtraAssignees, LabelPicker, MergeTaskModal, MoveTaskModal, RepeatSelect } from './TaskExtras';
-import { AssigneeSelect, Avatar, Check, DueInput, Icon, InlineAdd, PrioritySelect } from './ui';
+import { AssigneeSelect, Avatar, Check, DueInput, Icon, InlineAdd, PrioritySelect, EmptyState, useDismiss } from './ui';
 import { confirmDialog, isDialogOpen } from '../lib/dialog';
 import { notify, notifyTaskUpdate } from '../lib/notify';
 import { canComment, canEdit } from '../lib/roles';
@@ -32,6 +32,8 @@ export default function TaskPanel({ taskId, onClose, onPatch, onRemoved }) {
   const [editingDesc, setEditingDesc] = useState(false);
   const [showActivity, setShowActivity] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
+  const menuRef = useRef(null);
+  useDismiss(menuRef, showMenu, () => setShowMenu(false));
   const [moving, setMoving] = useState(false);
   const [merging, setMerging] = useState(false);
   const [fileDrag, setFileDrag] = useState(false);
@@ -279,7 +281,7 @@ export default function TaskPanel({ taskId, onClose, onPatch, onRemoved }) {
             <button type="button" className="task-id" onClick={copyId} title="Copy task ID">{task.short_id}</button>
           )}
           {status === 'ready' && (
-            <div className="menu-wrap">
+            <div className="menu-wrap" ref={menuRef}>
               <button className="icon-btn" onClick={() => setShowMenu((v) => !v)} aria-label="Task options" aria-expanded={showMenu} title="More"><Icon.more /></button>
               {showMenu && (
                 <div className="menu" onMouseLeave={() => setShowMenu(false)}>
@@ -303,11 +305,10 @@ export default function TaskPanel({ taskId, onClose, onPatch, onRemoved }) {
         {status === 'loading' && <div className="panel-body"><div className="skeleton tall" /><div className="skeleton" /><div className="skeleton" /></div>}
 
         {status === 'missing' && (
-          <div className="panel-body empty-state">
-            <h3>This task isn't available</h3>
-            <p className="muted">It was deleted, or you're not a member of its project.</p>
-            <button className="btn btn-ghost" onClick={onClose}>Close</button>
-          </div>
+          <EmptyState className="panel-body" title="This task isn't available"
+            action={<button className="btn btn-ghost" onClick={onClose}>Close</button>}>
+            It was deleted, or you're not a member of its project.
+          </EmptyState>
         )}
 
         {status === 'ready' && (
@@ -381,6 +382,7 @@ export default function TaskPanel({ taskId, onClose, onPatch, onRemoved }) {
                 <textarea
                   className="description"
                   placeholder="Add details, links or acceptance criteria"
+                  aria-label="Description"
                   value={descDraft}
                   autoFocus={editingDesc}
                   onChange={(e) => setDescDraft(e.target.value)}

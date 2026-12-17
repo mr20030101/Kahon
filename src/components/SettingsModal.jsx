@@ -9,7 +9,7 @@ import { getTheme, setTheme } from '../lib/theme';
 import { getSoundOn, playChime, setSoundOn } from '../lib/tabAlerts';
 import { AVATAR_COLORS, avatarUrl, removeAvatarFile, timeZones, uploadAvatar } from '../lib/profiles';
 import { MAX_IMAGE_INPUT_BYTES } from '../lib/uploads';
-import { Icon } from './ui';
+import { Icon, useFocusTrap } from './ui';
 
 const SECTIONS = [
   { id: 'profile', label: 'Profile' },
@@ -23,6 +23,8 @@ const FIELDS = { full_name: 120, job_title: 100, department: 100, location: 100,
 
 export default function SettingsModal({ onClose, initialSection = 'profile' }) {
   const [section, setSection] = useState(initialSection);
+  const boxRef = useRef(null);
+  useFocusTrap(boxRef);
 
   useEffect(() => {
     // A confirmation dialog on top handles its own Escape.
@@ -33,7 +35,7 @@ export default function SettingsModal({ onClose, initialSection = 'profile' }) {
 
   return (
     <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="settings" role="dialog" aria-modal="true" aria-label="Settings">
+      <div ref={boxRef} className="settings" role="dialog" aria-modal="true" aria-label="Settings">
         <div className="settings-head">
           <h2>Settings</h2>
           <button className="icon-btn" onClick={onClose} aria-label="Close"><Icon.x /></button>
@@ -358,7 +360,7 @@ function EmailBlock() {
       )}
       {editing && (
         <form className="inline-form" onSubmit={submit}>
-          <input className="input" type="email" required autoFocus placeholder="New email address" value={email}
+          <input className="input" type="email" required autoFocus placeholder="New email address" aria-label="New email address" value={email}
             onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
           <button className="btn btn-primary" aria-busy={busy}>{busy ? 'Sending…' : 'Send confirmation'}</button>
           <button type="button" className="link-btn" onClick={() => { setEditing(false); setError(''); }}>Cancel</button>

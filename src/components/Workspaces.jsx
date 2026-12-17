@@ -9,7 +9,7 @@ import { timeAgo } from '../lib/dates';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useWorkspace } from '../context/WorkspaceContext';
-import { Avatar, Icon, Modal, initials } from './ui';
+import { Avatar, Icon, Modal, initials, useDismiss } from './ui';
 
 // Workspace roles. Keep in sync with workspace_members_role_check in schema.sql.
 const WS_ROLES = [
@@ -36,17 +36,7 @@ export function WorkspaceSwitcher({ onNavigate }) {
   const [showSettings, setShowSettings] = useState(false);
   const ref = useRef(null);
 
-  useEffect(() => {
-    if (!open) return undefined;
-    const onDown = (e) => !ref.current?.contains(e.target) && setOpen(false);
-    const onKey = (e) => e.key === 'Escape' && setOpen(false);
-    document.addEventListener('mousedown', onDown);
-    window.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('mousedown', onDown);
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [open]);
+  useDismiss(ref, open, () => setOpen(false));
 
   const pick = (id) => {
     setOpen(false);

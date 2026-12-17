@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { formatDue } from '../lib/dates';
 import { useWorkspace } from '../context/WorkspaceContext';
-import { Icon } from './ui';
+import { Icon, useFocusTrap } from './ui';
 
 // Opens the search from anywhere (the sidebar's Search item) without passing props around.
 export const openSearch = () => window.dispatchEvent(new Event('kahon:search'));
@@ -45,6 +45,8 @@ function Palette({ onClose }) {
   const [active, setActive] = useState(0);
   const latest = useRef(0);
   const listRef = useRef(null);
+  const boxRef = useRef(null);
+  useFocusTrap(boxRef);
 
   useEffect(() => {
     const q = query.trim();
@@ -92,10 +94,10 @@ function Palette({ onClose }) {
 
   return (
     <div className="modal-backdrop search-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="search-palette" role="dialog" aria-modal="true" aria-label="Search tasks">
+      <div ref={boxRef} className="search-palette" role="dialog" aria-modal="true" aria-label="Search tasks">
         <div className="search-input">
           <Icon.search />
-          <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={onKeyDown}
+          <input autoFocus value={query} aria-label="Search for a task" onChange={(e) => setQuery(e.target.value)} onKeyDown={onKeyDown}
             placeholder={`Search tasks in ${current?.name || 'this workspace'} by title or ID, e.g. 866b1c2jx`}
             role="combobox" aria-expanded={results.length > 0} aria-controls="search-results"
             aria-activedescendant={results[active] ? `search-${results[active].id}` : undefined} />

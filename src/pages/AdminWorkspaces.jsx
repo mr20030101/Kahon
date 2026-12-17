@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../lib/supabase';
-import { Icon } from '../components/ui';
+import { AdminBody } from '../components/AdminParts';
+import { EmptyState, Icon } from '../components/ui';
 import { WorkspaceTile } from '../components/Workspaces';
 
 // Every workspace on Kahon, for super admins. Read-only: the data comes from
@@ -69,21 +70,7 @@ export default function AdminWorkspaces() {
         </button>
       </header>
 
-      {status === 'loading' && <div aria-label="Loading workspaces"><div className="skeleton tall" /><div className="skeleton" /><div className="skeleton" /></div>}
-      {status === 'error' && (
-        <div className="empty-state">
-          <h3>Could not load workspaces</h3>
-          <p className="muted">{error}</p>
-          <button className="btn btn-ghost" type="button" onClick={load}>Try again</button>
-        </div>
-      )}
-      {status === 'denied' && (
-        <div className="empty-state">
-          <h3>Super admin access required</h3>
-          <p className="muted">This page is available only to a super admin. The account must pass two-factor authentication when it is enabled.</p>
-        </div>
-      )}
-
+      <AdminBody status={status} error={error} onRetry={load} what="workspaces">
       {status === 'ready' && (
         <>
           <div className="admin-stats" aria-label="Workspace summary">
@@ -108,10 +95,9 @@ export default function AdminWorkspaces() {
           </div>
 
           {filtered.length === 0 ? (
-            <div className="empty-state">
-              <h3>{workspaces.length ? 'No matching workspaces' : 'No workspaces yet'}</h3>
-              {workspaces.length > 0 && <p className="muted">Try another workspace or admin name.</p>}
-            </div>
+            <EmptyState title={workspaces.length ? 'No matching workspaces' : 'No workspaces yet'}>
+              {workspaces.length > 0 && 'Try another workspace or admin name.'}
+            </EmptyState>
           ) : (
             <div className="admin-table-wrap">
               <table className="admin-table">
@@ -158,6 +144,7 @@ export default function AdminWorkspaces() {
           )}
         </>
       )}
+      </AdminBody>
     </div>
   );
 }

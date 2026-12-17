@@ -310,7 +310,7 @@ export default function Home() {
                     <li key={t.id} className={`htask${t.completed ? ' is-done' : ''}`} onClick={() => openTask(t.id)}>
                       <Check checked={t.completed} onChange={(v) => toggle(t, v)} disabled={!canEdit(roles[t.project_id])} />
                       <span className="htask-main">
-                        <span className="htask-title">{t.title}</span>
+                        <button type="button" className="htask-title" onClick={(e) => { e.stopPropagation(); openTask(t.id); }}>{t.title}</button>
                         {t.project && <span className="htask-project"><span className="swatch" style={{ background: t.project.color }} />{t.project.name} <WorkspaceTag projectId={t.project_id} /></span>}
                       </span>
                       <PriorityTag value={t.priority} />
@@ -333,7 +333,7 @@ export default function Home() {
                   <li key={t.id} className="htask" onClick={() => openTask(t.id)}>
                     <Avatar profile={peopleById[t.assignee_id]} size={26} />
                     <span className="htask-main">
-                      <span className="htask-title">{t.title}</span>
+                      <button type="button" className="htask-title" onClick={(e) => { e.stopPropagation(); openTask(t.id); }}>{t.title}</button>
                       <span className="htask-project">
                         {peopleById[t.assignee_id]?.full_name || 'Teammate'}
                         {t.project && <> · <span className="swatch" style={{ background: t.project.color }} />{t.project.name} <WorkspaceTag projectId={t.project_id} /></>}

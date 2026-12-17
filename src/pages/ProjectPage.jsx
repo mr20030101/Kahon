@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useWorkspace } from '../context/WorkspaceContext';
@@ -16,7 +16,7 @@ import ProjectDetails, { StatusPill } from '../components/ProjectDetails';
 import { formatDue } from '../lib/dates';
 import { canComment, canEdit } from '../lib/roles';
 import TaskPanel from '../components/TaskPanel';
-import { Avatar, EditableText, Icon } from '../components/ui';
+import { AvatarStack, EditableText, EmptyState, Icon, useDismiss } from '../components/ui';
 import { confirmDialog } from '../lib/dialog';
 
 export default function ProjectPage() {
@@ -29,6 +29,8 @@ export default function ProjectPage() {
   const [showMembers, setShowMembers] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
+  const menuRef = useRef(null);
+  useDismiss(menuRef, showMenu, () => setShowMenu(false));
   const [hideCompleted, setHideCompleted] = useHiddenCompleted(projectId);
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [showLabels, setShowLabels] = useState(false);
@@ -77,11 +79,10 @@ export default function ProjectPage() {
   }
   if (data.error) {
     return (
-      <div className="page empty-state">
-        <h3>{data.error === 'not-found' ? "This project isn't available" : 'Could not load this project'}</h3>
-        <p className="muted">{data.error === 'not-found' ? "It was deleted, or you're not a member." : data.error}</p>
-        <button className="btn btn-ghost" onClick={() => navigate('/')}>Go to My tasks</button>
-      </div>
+      <EmptyState className="page" title={data.error === 'not-found' ? "This project isn't available" : 'Could not load this project'}
+        action={<button className="btn btn-ghost" onClick={() => navigate('/')}>Go to My tasks</button>}>
+        {data.error === 'not-found' ? "It was deleted, or you're not a member." : data.error}
+      </EmptyState>
     );
   }
 
@@ -192,11 +193,10 @@ export default function ProjectPage() {
             </span>
           )}
           <button className="avatar-stack" onClick={() => setShowMembers(true)} title="Members">
-            {members.slice(0, 4).map((m) => <Avatar key={m.user_id} profile={m.profile} size={28} />)}
-            {members.length > 4 && <span className="avatar more">+{members.length - 4}</span>}
+            <AvatarStack people={members.map((m) => m.profile)} max={4} size={28} />
             <Icon.users />
           </button>
-          <div className="menu-wrap">
+          <div className="menu-wrap" ref={menuRef}>
             <button className="icon-btn" onClick={() => setShowMenu((s) => !s)} aria-label="Project options" aria-expanded={showMenu}><Icon.more /></button>
             {showMenu && (
               <div className="menu" onMouseLeave={() => setShowMenu(false)}>
@@ -260,12 +260,11 @@ export default function ProjectPage() {
         onManageFields={readOnly ? undefined : () => setShowFields(true)} />
 
       {sections.length === 0 && (
-        <div className="empty-state">
-          <h3>No sections yet</h3>
-          <p className="muted">{readOnly
+        <EmptyState title="No sections yet">
+          {readOnly
             ? 'Nothing has been added to this project yet.'
-            : 'Sections are the columns of your board, like To do or In review. Add one to start adding tasks.'}</p>
-        </div>
+            : 'Sections are the columns of your board, like To do or In review. Add one to start adding tasks.'}
+        </EmptyState>
       )}
 
       {view === 'list' && <ListView {...viewProps} />}

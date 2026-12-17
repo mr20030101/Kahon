@@ -1,7 +1,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { useToast } from '../context/ToastContext';
-import { Icon } from './ui';
+import { Icon, useFocusTrap } from './ui';
 import FileViewer, { previewKindOf } from './FileViewer';
 import { FILE_CLEANUP_DAYS, cleanupDate, useFileCleanup } from '../hooks/useFileCleanup';
 import { purgeDriveTrash, signDriveUrls, uploadToDrive } from '../lib/drive';
@@ -239,20 +239,27 @@ export function useFileViewer() {
   const element = (
     <>
       {previewing && <FileViewer file={previewing} onClose={() => setPreviewing(null)} />}
-      {viewing && (
-        <div className="lightbox" onClick={() => setViewing(null)} role="dialog" aria-label={viewing.name}>
-          <img src={viewing.url} alt={viewing.name} onClick={(e) => e.stopPropagation()} />
-          <div className="lightbox-bar" onClick={(e) => e.stopPropagation()}>
-            <span className="grow">{viewing.name}</span>
-            <a className="btn btn-ghost" href={viewing.url} target="_blank" rel="noreferrer">Open original</a>
-            {viewing.downloadUrl && <a className="icon-btn" href={viewing.downloadUrl} aria-label="Download" title="Download"><Icon.download /></a>}
-            <button className="icon-btn" onClick={() => setViewing(null)} aria-label="Close"><Icon.x /></button>
-          </div>
-        </div>
-      )}
+      {viewing && <Lightbox image={viewing} onClose={() => setViewing(null)} />}
     </>
   );
   return { open, element };
+}
+
+/** A full-size image over the page. A click on the dark area around it closes it. */
+function Lightbox({ image, onClose }) {
+  const ref = useRef(null);
+  useFocusTrap(ref);
+  return (
+    <div ref={ref} className="lightbox" onClick={onClose} role="dialog" aria-modal="true" aria-label={image.name}>
+      <img src={image.url} alt={image.name} onClick={(e) => e.stopPropagation()} />
+      <div className="lightbox-bar" onClick={(e) => e.stopPropagation()}>
+        <span className="grow">{image.name}</span>
+        <a className="btn btn-ghost" href={image.url} target="_blank" rel="noreferrer">Open original</a>
+        {image.downloadUrl && <a className="icon-btn" href={image.downloadUrl} aria-label="Download" title="Download"><Icon.download /></a>}
+        <button className="icon-btn" onClick={onClose} aria-label="Close"><Icon.x /></button>
+      </div>
+    </div>
+  );
 }
 
 /** One attachment in a grid: an image thumbnail, or a file card that previews or downloads. */

@@ -14,6 +14,18 @@ before versioning was set up shipped as 0.1.0.
 
 ## Unreleased
 
+### Fixed
+
+- Dialogs keep keyboard focus: opening one moves you into it, Tab stays inside it, and closing it takes you back to where you were. This covers Settings, search, file previews, the image viewer and every other dialog.
+- The task, project and custom-field menus close with Escape or a click outside them, not only when the mouse leaves.
+- Tasks on Home and the cards in My tasks' board view open from the keyboard.
+- Text is easier to read. Grey secondary text is darker in light mode. In dark mode, delete buttons and error messages use dark text on red, and the sidebar's unread badge and the floating timer's Stop button have more contrast.
+- Screen readers name the task search box, the new email field in Settings and the task description.
+
+### Changed
+
+- Stacked avatars show a "+N" count when there are more people than fit, in list rows and My tasks as well as the board.
+
 ## 1.16.1 — 2026-11-30
 
 ### Changed

@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { useToast } from '../context/ToastContext';
-import { AssigneeSelect } from './ui';
+import { AssigneeSelect, useDismiss } from './ui';
 
 // The task panel's custom field rows (a <dt>/<dd> pair each, inside the fields list): the
 // project's fields and this task's values, edited in place. See FieldsModal for the fields.
@@ -118,11 +118,13 @@ function TextInput({ field, value, disabled, onSave }) {
 
 function MultiSelect({ field, value, disabled, onSave }) {
   const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  useDismiss(ref, open, () => setOpen(false));
   const options = field.options ?? [];
   const chosen = options.filter((o) => value.includes(o.id));
   const toggle = (id) => onSave(value.includes(id) ? value.filter((x) => x !== id) : [...value, id]);
   return (
-    <div className="menu-wrap">
+    <div className="menu-wrap" ref={ref}>
       <button type="button" className="field-select chip-field" onClick={() => setOpen((o) => !o)} disabled={disabled} aria-expanded={open}>
         {chosen.length
           ? chosen.map((o) => <span key={o.id} className="label-chip is-on" style={{ '--chip': o.color }}>{o.name}</span>)

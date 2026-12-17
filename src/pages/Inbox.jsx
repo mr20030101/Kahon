@@ -6,7 +6,7 @@ import { useWorkspace } from '../context/WorkspaceContext';
 import { WorkspaceFilter, WorkspaceTag } from '../components/Workspaces';
 import { timeAgo } from '../lib/dates';
 import { plainText } from '../lib/richtext';
-import { Avatar, Icon } from '../components/ui';
+import { Avatar, EmptyState, Icon } from '../components/ui';
 
 const WHAT = {
   assigned: 'assigned you',
@@ -85,16 +85,12 @@ export default function Inbox() {
 
       {items === null && <div><div className="skeleton" /><div className="skeleton" /><div className="skeleton" /></div>}
       {items?.length === 0 && (
-        <div className="empty-state">
-          <h3>Nothing here yet</h3>
-          <p className="muted">When someone assigns you a task, mentions you, comments on or changes your work, or a task is due, it shows up here.</p>
-        </div>
+        <EmptyState title="Nothing here yet">
+          When someone assigns you a task, mentions you, comments on or changes your work, or a task is due, it shows up here.
+        </EmptyState>
       )}
       {items?.length > 0 && groups.length === 0 && (
-        <div className="empty-state">
-          <h3>No unread notifications</h3>
-          <p className="muted">You’re all caught up.</p>
-        </div>
+        <EmptyState title="No unread notifications">You’re all caught up.</EmptyState>
       )}
       {groups.map((g) => (
         <section key={g.label} className="inbox-group">

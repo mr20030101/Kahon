@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../lib/supabase';
-import { Avatar, Icon } from '../components/ui';
+import { AdminBody } from '../components/AdminParts';
+import { Avatar, EmptyState, Icon } from '../components/ui';
 
 function dateLabel(value) {
   if (!value) return 'Never';
@@ -68,21 +69,7 @@ export default function AdminUsers() {
         </button>
       </header>
 
-      {status === 'loading' && <div aria-label="Loading users"><div className="skeleton tall" /><div className="skeleton" /><div className="skeleton" /></div>}
-      {status === 'error' && (
-        <div className="empty-state">
-          <h3>Could not load users</h3>
-          <p className="muted">{error}</p>
-          <button className="btn btn-ghost" type="button" onClick={load}>Try again</button>
-        </div>
-      )}
-      {status === 'denied' && (
-        <div className="empty-state">
-          <h3>Super admin access required</h3>
-          <p className="muted">This page is available only to a super admin. The account must pass two-factor authentication when it is enabled.</p>
-        </div>
-      )}
-
+      <AdminBody status={status} error={error} onRetry={load} what="users">
       {status === 'ready' && (
         <>
           <div className="admin-stats" aria-label="User account summary">
@@ -107,10 +94,9 @@ export default function AdminUsers() {
           </div>
 
           {filtered.length === 0 ? (
-            <div className="empty-state">
-              <h3>{users.length ? 'No matching users' : 'No accounts yet'}</h3>
-              {users.length > 0 && <p className="muted">Try another name, email address or team.</p>}
-            </div>
+            <EmptyState title={users.length ? 'No matching users' : 'No accounts yet'}>
+              {users.length > 0 && 'Try another name, email address or team.'}
+            </EmptyState>
           ) : (
             <div className="admin-table-wrap">
               <table className="admin-table">
@@ -160,6 +146,7 @@ export default function AdminUsers() {
           )}
         </>
       )}
+      </AdminBody>
     </div>
   );
 }

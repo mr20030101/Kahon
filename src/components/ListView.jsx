@@ -5,7 +5,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { byPosition } from '../lib/position';
 import { flash, lift, settle } from '../lib/motion';
 import { columnDndId, dropPosition, sectionDndId, taskDrop, typedCollisions, useDndSensors } from '../lib/dnd';
-import { AssigneeSelect, Avatar, Check, CreatedLabel, DueInput, EditableText, Icon, InlineAdd, PrioritySelect } from './ui';
+import { AssigneeSelect, AvatarStack, Check, CreatedLabel, DueInput, EditableText, Icon, InlineAdd, PrioritySelect } from './ui';
 import { useDeleteSection } from './DeleteSectionDialog';
 import { LabelChips } from './LabelsModal';
 import { FieldChips } from './FieldsModal';
@@ -200,9 +200,7 @@ function TaskRow({ task, count, members, actions, onOpen }) {
         <FieldChips fields={deco.fields} values={deco.fieldValuesByTask?.get(task.id)} max={2} />
         {task.recurrence && <span className="mini-count" title={`Repeats ${task.recurrence}`}><Icon.repeat width="14" height="14" /></span>}
         {extras.length > 0 && (
-          <span className="avatar-row" title={`Also assigned: ${extras.map((p) => p.full_name).join(', ')}`}>
-            {extras.slice(0, 2).map((p) => <Avatar key={p.id} profile={p} size={20} />)}
-          </span>
+          <AvatarStack people={extras} max={2} size={20} title={`Also assigned: ${extras.map((p) => p.full_name).join(', ')}`} />
         )}
         {count && (
           <span className="mini-count" title="Subtasks done">

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useSuperadmin } from '../hooks/useSuperadmin';
 import { AdminBody, AdminHead, PeriodPicker, dateLabel, number } from '../components/AdminParts';
+import { EmptyState } from '../components/ui';
 
 // Browser errors people hit (client_errors), grouped by message. Text is shown as text only:
 // any signed-in person can write to that table, so nothing in it is trusted.
@@ -25,7 +26,7 @@ export default function AdminErrors() {
           <div><strong>{new Set(rows.map((r) => r.last_version).filter(Boolean)).size}</strong><span>App versions affected</span></div>
         </div>
         {rows.length === 0 ? (
-          <div className="empty-state"><h3>No errors in the last {days} days</h3></div>
+          <EmptyState title={`No errors in the last ${days} days`} />
         ) : (
           <div className="admin-table-wrap">
             <table className="admin-table">

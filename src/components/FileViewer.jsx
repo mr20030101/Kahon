@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Icon } from './ui';
+import { Icon, useFocusTrap } from './ui';
 
 // In-app preview for attachments. PDFs use the browser's own viewer; Word, sheets,
 // slides and text are rendered by /viewer.html inside a sandboxed iframe, which gets
@@ -20,6 +20,8 @@ export default function FileViewer({ file, onClose }) {
   const [state, setState] = useState(kind === 'pdf' ? 'ready' : 'loading');
   // Latest onClose without re-running the effects below when its identity changes.
   const closeRef = useRef(onClose);
+  const boxRef = useRef(null);
+  useFocusTrap(boxRef);
   closeRef.current = onClose;
 
   // Hand the file to the sandbox once it says it's ready.
@@ -64,7 +66,7 @@ export default function FileViewer({ file, onClose }) {
   }, []);
 
   return (
-    <div className="viewer" role="dialog" aria-label={`Preview of ${file.name}`}>
+    <div ref={boxRef} className="viewer" role="dialog" aria-modal="true" aria-label={`Preview of ${file.name}`}>
       <div className="viewer-bar">
         <span className="viewer-name grow" title={file.name}>{file.name}</span>
         {file.downloadUrl && (

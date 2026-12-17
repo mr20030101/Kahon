@@ -1,4 +1,4 @@
-import { Icon } from './ui';
+import { EmptyState, Icon } from './ui';
 
 // Shared pieces of the super admin pages.
 
@@ -33,19 +33,17 @@ export function AdminBody({ status, error, onRetry, what, children }) {
   if (status === 'loading') return <div aria-label={`Loading ${what}`}><div className="skeleton tall" /><div className="skeleton" /><div className="skeleton" /></div>;
   if (status === 'error') {
     return (
-      <div className="empty-state">
-        <h3>Could not load {what}</h3>
-        <p className="muted">{error}</p>
-        <button className="btn btn-ghost" type="button" onClick={onRetry}>Try again</button>
-      </div>
+      <EmptyState title={`Could not load ${what}`}
+        action={<button className="btn btn-ghost" type="button" onClick={onRetry}>Try again</button>}>
+        {error}
+      </EmptyState>
     );
   }
   if (status === 'denied') {
     return (
-      <div className="empty-state">
-        <h3>Super admin access required</h3>
-        <p className="muted">This page is available only to a super admin. The account must pass two-factor authentication when it is enabled.</p>
-      </div>
+      <EmptyState title="Super admin access required">
+        This page is available only to a super admin. The account must pass two-factor authentication when it is enabled.
+      </EmptyState>
     );
   }
   return children;

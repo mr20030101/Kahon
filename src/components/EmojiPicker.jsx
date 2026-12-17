@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useDismiss } from './ui';
 
 /**
  * A small floating panel next to its button. Closes on a click outside it or Escape (without
@@ -35,23 +36,9 @@ export function Popover({ onClose, className = '', children, label }) {
     const room = (up ? above : below) - 12;
     if (h > room) setMaxHeight(Math.max(140, room));
   }, []);
-  useEffect(() => {
-    const onDown = (e) => {
-      // The button that opened it toggles it itself.
-      if (!ref.current?.parentElement?.contains(e.target)) onClose();
-    };
-    const onKey = (e) => {
-      if (e.key !== 'Escape') return;
-      e.stopImmediatePropagation();
-      onClose();
-    };
-    document.addEventListener('mousedown', onDown);
-    window.addEventListener('keydown', onKey, true);
-    return () => {
-      document.removeEventListener('mousedown', onDown);
-      window.removeEventListener('keydown', onKey, true);
-    };
-  }, [onClose]);
+  // The wrapper holds the button that opened it, which toggles it itself.
+  const anchor = useMemo(() => ({ get current() { return ref.current?.parentElement; } }), []);
+  useDismiss(anchor, true, onClose);
   return (
     <div ref={ref} className={`popover ${className} ${flip}`.trim()} role="dialog" aria-label={label}
       style={maxHeight ? { maxHeight, overflowY: 'auto' } : undefined}>

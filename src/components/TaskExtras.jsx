@@ -4,7 +4,7 @@ import { formatDue, timeAgo } from '../lib/dates';
 import { notify } from '../lib/notify';
 import { useToast } from '../context/ToastContext';
 import { useWorkspace } from '../context/WorkspaceContext';
-import { Avatar, Icon, Modal } from './ui';
+import { Avatar, Icon, Modal, useDismiss } from './ui';
 import { hasThumb } from './Attachments';
 import { thumbPathOf } from '../lib/uploads';
 
@@ -13,12 +13,7 @@ import { thumbPathOf } from '../lib/uploads';
 function usePopover() {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
-  useEffect(() => {
-    if (!open) return undefined;
-    const onDown = (e) => !ref.current?.contains(e.target) && setOpen(false);
-    document.addEventListener('mousedown', onDown);
-    return () => document.removeEventListener('mousedown', onDown);
-  }, [open]);
+  useDismiss(ref, open, () => setOpen(false));
   return { open, setOpen, ref };
 }
 

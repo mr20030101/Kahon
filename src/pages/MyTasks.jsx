@@ -10,7 +10,7 @@ import TaskPanel from '../components/TaskPanel';
 import { useWorkspace } from '../context/WorkspaceContext';
 import { WorkspaceFilter, WorkspaceTag } from '../components/Workspaces';
 import CalendarView from '../components/CalendarView';
-import { Avatar, Check, DueLabel, Icon, PriorityTag } from '../components/ui';
+import { AvatarStack, Check, DueLabel, EmptyState, Icon, PriorityTag } from '../components/ui';
 
 const GROUPS = [
   { key: 'overdue', label: 'Overdue', test: (d) => d !== null && d < 0 },
@@ -146,10 +146,7 @@ export default function MyTasks() {
     <span className="project-chip"><span className="swatch" style={{ background: t.project.color }} /><span className="truncate">{t.project.name}</span> <WorkspaceTag projectId={t.project_id} /></span>
   );
   const collaborators = (t) => (
-    <span className="avatar-row">
-      {(people[t.id] || []).slice(0, 3).map((pr) => <Avatar key={pr.id} profile={pr} size={24} />)}
-      {(people[t.id] || []).length > 3 && <span className="muted small">+{people[t.id].length - 3}</span>}
-    </span>
+    <AvatarStack people={people[t.id] || []} max={3} size={24} />
   );
 
   const firstName = profile?.full_name?.split(' ')[0];
@@ -188,10 +185,9 @@ export default function MyTasks() {
       </div>
 
       {!loading && view !== 'calendar' && shown.length === 0 && (
-        <div className="empty-state">
-          <h3>Your box is empty</h3>
-          <p className="muted">Open a project and assign a task to yourself, or ask a teammate to add you to theirs.</p>
-        </div>
+        <EmptyState title="Your box is empty">
+          Open a project and assign a task to yourself, or ask a teammate to add you to theirs.
+        </EmptyState>
       )}
 
       {view === 'list' && shown.length > 0 && (
@@ -245,7 +241,7 @@ export default function MyTasks() {
                   <div key={t.id} className={`card my-card${t.completed ? ' is-done' : ''}`} onClick={() => open(t.id)}>
                     <div className="card-top">
                       <Check checked={t.completed} onChange={(v) => toggle(t, v)} disabled={!canEdit(roles[t.project_id])} />
-                      <p className="card-title" title={t.title}>{t.title}</p>
+                      <button type="button" className="card-title" title={t.title} onClick={(e) => { e.stopPropagation(); open(t.id); }}>{t.title}</button>
                     </div>
                     <div className="card-meta">
                       <PriorityTag value={t.priority} />

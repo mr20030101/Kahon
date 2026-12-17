@@ -231,8 +231,98 @@ export function CreatedLabel({ value, prefix = '' }) {
   return <span className="created" title={`Created ${new Date(value).toLocaleString()}`}>{prefix}{formatCreatedShort(value)}</span>;
 }
 
+/**
+ * Closes a menu or popover on a mousedown outside `ref` or on Escape. Escape is caught first and
+ * stops there, so it closes only this menu, not the task panel or modal underneath.
+ */
+export function useDismiss(ref, open, onClose) {
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDown = (e) => !ref.current?.contains(e.target) && onClose();
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return;
+      e.stopImmediatePropagation();
+      onClose();
+    };
+    document.addEventListener('mousedown', onDown);
+    window.addEventListener('keydown', onKey, true);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      window.removeEventListener('keydown', onKey, true);
+    };
+  }, [ref, open, onClose]);
+}
+
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])';
+
+/**
+ * For a dialog: moves focus into it (unless something inside already took it, e.g. autoFocus),
+ * keeps Tab and Shift+Tab inside it, and gives focus back to what had it when the dialog closes.
+ */
+export function useFocusTrap(ref) {
+  useEffect(() => {
+    const box = ref.current;
+    if (!box) return undefined;
+    const before = document.activeElement;
+    if (!box.contains(document.activeElement)) {
+      const first = box.querySelector(FOCUSABLE);
+      if (first) first.focus();
+      else {
+        box.tabIndex = -1;
+        box.focus();
+      }
+    }
+    const onKey = (e) => {
+      if (e.key !== 'Tab') return;
+      const items = [...box.querySelectorAll(FOCUSABLE)].filter((el) => el.offsetParent !== null || el === document.activeElement);
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && (document.activeElement === first || !box.contains(document.activeElement))) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (document.activeElement === last || !box.contains(document.activeElement))) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    box.addEventListener('keydown', onKey);
+    return () => {
+      box.removeEventListener('keydown', onKey);
+      if (before && document.contains(before)) before.focus?.();
+    };
+  }, [ref]);
+}
+
+/** The centred "nothing here" block: a heading, optional text and an optional action. */
+export function EmptyState({ title, children, action, className = '' }) {
+  return (
+    <div className={`empty-state ${className}`.trim()}>
+      <h3>{title}</h3>
+      {children && <p className="muted">{children}</p>}
+      {action}
+    </div>
+  );
+}
+
+/** Overlapping avatars, with a "+N" bubble for the people past `max`. */
+export function AvatarStack({ people, max = 3, size = 24, title }) {
+  const shown = people.slice(0, max);
+  const rest = people.length - shown.length;
+  return (
+    <span className="avatar-row" title={title}>
+      {shown.map((p, i) => <Avatar key={p?.id ?? i} profile={p} size={size} />)}
+      {rest > 0 && (
+        <span className="avatar more" style={{ width: size, height: size }}>+{rest}</span>
+      )}
+    </span>
+  );
+}
+
 export function Modal({ title, onClose, children, width = 440 }) {
   const ref = useRef(null);
+  const boxRef = useRef(null);
+  useFocusTrap(boxRef);
   useEffect(() => {
     // With modals stacked (a profile opened from the members list), Escape closes the top one only.
     const onKey = (e) => {
@@ -246,7 +336,7 @@ export function Modal({ title, onClose, children, width = 440 }) {
 
   return (
     <div ref={ref} className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="modal" role="dialog" aria-modal="true" aria-label={title} style={{ maxWidth: width }}>
+      <div ref={boxRef} className="modal" role="dialog" aria-modal="true" aria-label={title} style={{ maxWidth: width }}>
         <div className="modal-head">
           <h2>{title}</h2>
           <button className="icon-btn" onClick={onClose} aria-label="Close"><Icon.x /></button>
